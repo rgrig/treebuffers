@@ -18,6 +18,7 @@ and |ancestors| that appear below. In contrast, clients allocate but do not
 deallocate |Node|s. */
 
 void tb_add_child(Tree * tree, Node * parent, Node * child);
+  // PRE: |parent| is active (not necessarily checked)
 void tb_deactivate(Tree * tree, Node * node);
 void tb_expand(Tree * tree, Node * parent, Node * children[]);
 void tb_history(Tree * tree, Node * node, Node * ancestors[]);

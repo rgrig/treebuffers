@@ -277,6 +277,7 @@ void print_help() {
   printf("  expand PARENT_ID NEW_ID1[:NEW_DATA1] NEW_ID2[:NEW_DATA2] ...\n");
   printf("  history NODE_ID\n");
   printf("  help\n");
+  printf("The first command must be initialize, and it must not be used again.\n");
   printf("HISTORY is a positive integer\n");
   printf("ALGORITHM is one of: naive gc amortized real-time\n");
   printf("IDs and DATA are integers\n");
