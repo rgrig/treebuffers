@@ -22,11 +22,6 @@ Node * children[children_size];
 int children_id[children_size];
 int children_data[children_size];
 
-void reset() {
-  delete(tree);
-  memset(active, 0, sizeof(active));
-}
-
 int check_node_id_range(int node_id) {
   if (0 <= node_id && node_id < active_size) return 1;
   fprintf(stderr, "W: node id outside [0..%d).\n", active_size);
@@ -140,6 +135,11 @@ void do_initialize(const char * p) {
   enum algo algo;
   int root_id, root_data;
 
+  if (tree) {
+    fprintf(stderr, "W: Already initialized. Ignoring.\n");
+    return;
+  }
+
   int i;
   if (sscanf(p, "%d %n", &history, &i) < 1) {
     fprintf(stderr, "W: Cannot parse history. Ignoring %s.\n", p);
@@ -169,7 +169,6 @@ void do_initialize(const char * p) {
     return;
   }
 
-  reset();
   Node * root = get_new_node(root_id, root_data);
   if (!root) {
     fprintf(stderr, "W: Invalid root.\n");

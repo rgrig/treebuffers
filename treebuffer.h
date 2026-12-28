@@ -11,7 +11,6 @@ typedef struct Tree Tree;
 Node * tb_make_node(int data);
 int tb_get_data(Node * node);
 Tree * tb_initialize(int history, enum algo algo, Node * root);
-void delete(Tree * tree);
 
 /* NOTE: The client must allocate/deallocate the 0-terminated arrays |children|
 and |ancestors| that appear below. In contrast, clients allocate but do not

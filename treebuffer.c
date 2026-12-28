@@ -122,30 +122,6 @@ void delete_one(Tree * t) {
   print_statistic(t, "S -1\n");
 }
 
-void delete(Tree * t) {
-  if (!t) return;
-  assert (t->mems == 0);
-
-  // Move |active| into |to_delete|.
-  { Node * L = (MM, t->active->ll);
-    Node * R = (MM, t->active->rl);
-    R->ll = t->to_delete, MM;
-    L->rl = t->to_delete->rl, MMM;
-    t->active->rl->ll->rl = t->active->rl; t->mems += 6;
-    t->active->ll->rl->ll = t->active->ll; t->mems += 6;
-    t->active->ll = t->active->rl = t->active; t->mems += 5;
-  }
-
-  // Cleanup.
-  t->algo = tb_real_time, M;
-  while ((MMM, t->to_delete->rl != t->to_delete)) delete_one(t);
-  print_statistic(t, "TF %d\n", t->mems);
-  t->mems = 0;
-  free(t->active);
-  free(t->to_delete);
-  free(t);
-}
-
 void gc_todo_parent(Tree * t, Node * y, Node * todo) {
   assert (y);
   Node * x = (M, y->parent);
@@ -156,27 +132,28 @@ void gc_todo_parent(Tree * t, Node * y, Node * todo) {
   x->ll->rl = x->rl->ll = x, MMMM;
 }
 
-void gc_parent(Tree *, Node *);
-
-void gc_node(Tree * t, Node * x) {
-  assert (t);
-  assert (x);
-  assert (!x->seen);
-  assert (!x->active);
-  assert (x->children == 0);
-  gc_parent(t, x);
-  free(x);
-  if (t->algo == tb_amortized) --t->node_count, M;
-  print_statistic(t, "S -1\n");
-}
-
-void gc_parent(Tree * t, Node * y) {
+// Returns the parent of |y| if cutting |y| off made it garbage, otherwise 0.
+Node * gc_cut_parent(Tree * t, Node * y) {
   assert (t);
   assert (y);
   Node * x = (M, y->parent);
   y->parent = 0, M;
-  if (x && (M, --x->children == 0) && (M, !x->seen)) {
-    gc_node(t, x);
+  return x && (M, --x->children == 0) && (M, !x->seen)? x : 0;
+}
+
+// Frees |x| and the ancestors that become garbage as a result. This is a loop
+// because the chain of such ancestors can be too long for the call stack.
+void gc_node(Tree * t, Node * x) {
+  assert (t);
+  while (x) {
+    assert (!x->seen);
+    assert (!x->active);
+    assert (x->children == 0);
+    Node * parent = gc_cut_parent(t, x);
+    free(x);
+    if (t->algo == tb_amortized) --t->node_count, M;
+    print_statistic(t, "S -1\n");
+    x = parent;
   }
 }
 
@@ -215,7 +192,7 @@ void gc(Tree * t) {
     }
   }
   for (Node * n = (M, todo->rl); n != todo; (M, n = n->rl)) {
-    gc_parent(t, n);
+    gc_node(t, gc_cut_parent(t, n));
   }
   { Node * p, * q;
     for (p = (MM, t->to_delete->rl); p != (M, t->to_delete); p = q) {
